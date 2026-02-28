@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>東京大学 英語入試問題 前期試験 重要語句復習アプリ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+        @media (min-width: 640px) {
+            .card { padding: 32px; }
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: #0ea5e9; color: white; }
+        .btn-primary:hover { background: #0284c7; }
+        .btn-secondary { background: white; color: #475569; border: 1px solid #e2e8f0; }
+        .btn-green { background: #10b981; color: white; }
+        .btn-red { background: #ef4444; color: white; }
+        .btn-orange { background: #f97316; color: white; }
+        .btn-disabled { background: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
+        
+        .hidden { display: none !important; }
+        
+        .quiz-option {
+            border: 2px solid #f1f5f9;
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        .quiz-option:hover { border-color: #0ea5e9; background-color: #f0f9ff; }
+        .quiz-option.correct { border-color: #10b981; background-color: #d1fae5; color: #065f46; }
+        .quiz-option.incorrect { border-color: #ef4444; background-color: #fee2e2; color: #991b1b; }
+        
+        #mic-icon.recording { animation: pulse 1.5s infinite; color: white; }
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .word-checkbox {
+            width: 1.25rem;
+            height: 1.25rem;
+            color: #0ea5e9;
+            border-radius: 0.25rem;
+            border-color: #cbd5e1;
+        }
+        
+        #word-list::-webkit-scrollbar { width: 6px; }
+        #word-list::-webkit-scrollbar-track { background: transparent; }
+        #word-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <div id="app" class="max-w-4xl mx-auto p-4 sm:p-8">
+        <header class="text-center mb-10">
+            <div class="inline-block p-2 bg-white rounded-2xl shadow-sm mb-4">
+                <span class="px-3 py-1 bg-brand-100 text-brand-600 rounded-lg text-xs font-bold tracking-wider uppercase">Vocabulary Mastery</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                <span class="text-brand-600">東京大学 英語入試問題 前期試験</span><br>
+                重要語句復習アプリ
+            </h1>
+        </header>
+
+        <!-- Setup Section -->
+        <section id="setup-section" class="card space-y-8 animate-fade-in">
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-full bg-brand-100 text-brand-600 text-sm mr-3">1</span>
+                        語句を選択（全<span id="word-count-display">0</span>語）
+                    </h2>
+                    <div class="flex space-x-2">
+                        <button id="select-all" class="text-xs font-medium text-brand-600 hover:text-brand-700 hover:bg-brand-50 px-3 py-1.5 rounded-lg transition">すべて選択</button>
+                        <button id="deselect-all" class="text-xs font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 px-3 py-1.5 rounded-lg transition">すべて解除</button>
+                    </div>
+                </div>
+                
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    <div id="word-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto pr-2">
+                        <div class="col-span-full text-center text-slate-400 py-8">語彙をロード中...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-brand-100 text-brand-600 text-sm mr-3">2</span>
+                    学習モード
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label class="relative flex items-center p-4 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-all group bg-white">
+                        <input type="radio" name="mode" value="word" class="peer sr-only" checked>
+                        <div class="w-5 h-5 border-2 border-slate-300 rounded-full mr-3 peer-checked:border-brand-500 peer-checked:bg-brand-500"></div>
+                        <div class="flex flex-col">
+                            <span class="font-bold text-slate-700">単語・フレーズ</span>
+                            <span class="text-xs text-slate-500">解説の語句をそのまま学習</span>
+                        </div>
+                    </label>
+                    <label class="relative flex items-center p-4 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-all group bg-white">
+                        <input type="radio" name="mode" value="sentence" class="peer sr-only">
+                        <div class="w-5 h-5 border-2 border-slate-300 rounded-full mr-3 peer-checked:border-brand-500 peer-checked:bg-brand-500"></div>
+                        <div class="flex flex-col">
+                            <span class="font-bold text-slate-700">例文で学習</span>
+                            <span class="text-xs text-slate-500">全語彙に実戦的な例文を追加</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="pt-4 flex flex-col sm:flex-row gap-4 justify-center items-center border-t border-slate-100">
+                <button id="start-learning-btn" class="btn btn-primary w-full sm:w-auto text-lg min-w-[200px]">
+                    <i class="fas fa-play mr-2 text-sm"></i> 学習を開始
+                </button>
+                <button id="quick-test-btn" class="btn btn-orange w-full sm:w-auto text-lg">
+                    <i class="fas fa-random mr-2"></i> ランダムテスト
+                </button>
+                <button id="download-pdf-btn" class="btn btn-green w-full sm:w-auto text-lg">
+                    <i class="fas fa-file-pdf mr-2 text-white"></i> PDF作成
+                </button>
+            </div>
+        </section>
+
+        <!-- Learning Section -->
+        <section id="learning-section" class="card hidden flex flex-col h-auto min-h-[600px]">
+            <div class="flex justify-between items-center mb-6">
+                 <button id="back-to-setup-btn" class="text-sm text-slate-500 hover:text-slate-800 flex items-center transition">
+                    <i class="fas fa-arrow-left mr-2"></i> 戻る
+                </button>
+                <div class="bg-slate-100 px-4 py-1.5 rounded-full">
+                    <span id="progress-indicator" class="text-sm font-bold text-slate-600 font-mono"></span>
+                </div>
+                <div class="w-16"></div>
+            </div>
+            
+            <div class="flex-grow flex flex-col justify-center mb-8">
+                <div id="flashcard-container" class="relative w-full cursor-pointer group">
+                    <div class="relative w-full min-h-[350px] bg-white rounded-2xl border-2 border-slate-100 shadow-sm hover:border-brand-200 transition-all duration-300 flex flex-col items-center justify-center p-6 text-center">
+                        <div class="w-full flex flex-col items-center">
+                            <div id="illustration-area" class="hidden mb-6 text-brand-500">
+                                <i class="fas fa-book-reader text-5xl opacity-80"></i>
+                            </div>
+                            <p id="english-text" class="text-3xl sm:text-4xl font-bold text-slate-800 mb-6 leading-tight select-text"></p>
+                            <div id="japanese-wrapper" class="h-auto min-h-[4rem] transition-all duration-300 opacity-0 transform translate-y-4">
+                                <p id="japanese-text" class="text-xl sm:text-2xl text-brand-600 font-medium"></p>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-8 uppercase tracking-widest">Click to reveal</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="pronunciation-feedback-container" class="mt-6 min-h-[60px]"></div>
+            </div>
+
+            <div class="mt-auto">
+                <div class="flex justify-center items-center space-x-6 mb-8">
+                    <button id="speak-btn" class="btn btn-secondary rounded-full w-14 h-14 p-0 flex items-center justify-center shadow-sm">
+                        <i class="fas fa-volume-up text-xl"></i>
+                    </button>
+                    <button id="record-btn" class="btn btn-red rounded-full w-16 h-16 p-0 flex items-center justify-center shadow-lg">
+                        <i id="mic-icon" class="fas fa-microphone text-2xl"></i>
+                    </button>
+                    <button id="play-recording-btn" class="btn btn-green btn-disabled rounded-full w-14 h-14 p-0 flex items-center justify-center shadow-sm" disabled title="自分の声を聞く">
+                        <i class="fas fa-play text-xl"></i>
+                    </button>
+                </div>
+                <audio id="recording-player" class="hidden"></audio>
+
+                <div class="flex justify-between items-center gap-2">
+                    <button id="prev-btn" class="btn btn-secondary px-4 sm:px-6"><i class="fas fa-chevron-left mr-2"></i> 前へ</button>
+                    <button id="start-test-btn" class="btn btn-primary flex-grow sm:flex-grow-0 px-8 shadow-md">テストへ</button>
+                    <button id="next-btn" class="btn btn-secondary px-4 sm:px-6">次へ <i class="fas fa-chevron-right ml-2"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Test Options Section -->
+        <section id="test-options-section" class="card hidden text-center py-16">
+            <h2 class="text-3xl font-bold text-slate-800 mb-8">テスト問題数</h2>
+            <div id="test-choices" class="flex flex-wrap justify-center gap-4 mb-12"></div>
+            <button id="back-to-learning-btn" class="text-slate-500 hover:text-slate-800 font-medium">戻る</button>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz-section" class="card hidden">
+            <div class="flex justify-between items-center mb-6 pb-4 border-b">
+                 <h2 class="text-xl font-bold">テスト中 <span id="quiz-progress" class="text-sm bg-brand-100 text-brand-700 px-2 py-1 rounded"></span></h2>
+                 <button id="abort-test-btn" class="text-sm text-red-500">中断</button>
+            </div>
+            <div class="mb-8 text-center">
+                <p id="quiz-question" class="text-3xl sm:text-4xl font-bold text-slate-800 mb-8"></p>
+                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left"></div>
+            </div>
+            <div id="feedback" class="text-center font-bold my-4 min-h-[40px] text-lg"></div>
+            <div class="text-center h-14">
+                 <button id="next-question-btn" class="hidden btn btn-primary px-8">次へ</button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-section" class="card hidden text-center py-12">
+            <div class="mb-6"><span class="text-5xl font-bold text-brand-600" id="score-percentage"></span></div>
+            <p id="score-text" class="text-xl text-slate-600 mb-8"></p>
+            <div id="incorrect-answers-container" class="text-left bg-red-50 border border-red-100 rounded-xl p-6 mb-8 hidden">
+                <h3 class="text-lg font-bold text-red-800 mb-4">復習リスト</h3>
+                <ul id="incorrect-answers-list" class="space-y-2"></ul>
+            </div>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button id="restart-btn" class="btn btn-primary">もう一度</button>
+                <button id="back-to-home-btn" class="btn btn-secondary">ホーム</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- PDF Modal -->
+    <div id="pdf-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+            <div class="bg-slate-50 px-6 py-4 border-b flex justify-between items-center">
+                <h3 class="text-lg font-bold">PDF作成メニュー</h3>
+                <button id="close-modal-icon" class="text-slate-400"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6 grid grid-cols-1 gap-3">
+                <button id="download-list-btn" class="p-3 border rounded-lg hover:bg-brand-50 text-left font-bold text-slate-700">1. 単語・意味リスト</button>
+                <button id="download-en-quiz-btn" class="p-3 border rounded-lg hover:bg-brand-50 text-left font-bold text-slate-700">2. 英単語テスト</button>
+                <button id="download-ja-quiz-btn" class="p-3 border rounded-lg hover:bg-brand-50 text-left font-bold text-slate-700">3. 和訳テスト</button>
+                <button id="download-mixed-quiz-btn" class="p-3 border rounded-lg hover:bg-brand-50 text-left font-bold text-slate-700">4. 混合実戦テスト</button>
+                <button id="download-sentence-quiz-btn" class="p-3 border rounded-lg hover:bg-brand-50 text-left font-bold text-slate-700">5. 例文穴埋めテスト</button>
+                <button id="download-sentence-mixed-quiz-btn" class="p-3 border rounded-lg hover:bg-brand-50 text-left font-bold text-slate-700">6. 長文記述・和訳テスト</button>
+            </div>
+            <div class="bg-slate-50 px-6 py-3 border-t text-right">
+                <button id="close-modal-btn" class="text-sm font-medium text-slate-500">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const APP_TITLE = "東京大学 英語入試問題 前期試験 重要語句復習アプリ";
+
+        const vocabularyData = [
+            { english: "psychoanalysis", japanese: "精神分析", sentence: "Once psychoanalysis has held one in its grip, it never lets go.", sentence_ja: "精神分析が一度人を捉えると、決して放すことはない。" },
+            { english: "resentment", japanese: "憤り、恨み", sentence: "His writing has continued in the resentment and enjoyment.", sentence_ja: "彼の著作は憤りと喜びの中で読まれ続けている。" },
+            { english: "fuss", japanese: "大騒ぎ", sentence: "Normally, there is no fuss about stopping reading a writer.", sentence_ja: "通常、作家を読むのをやめることに大騒ぎすることはない。" },
+            { english: "haunting", japanese: "忘れられない、心に浮かぶ", sentence: "What is so haunting about Freud's writing?", sentence_ja: "フロイトの著作の何がそれほど心に残り続けるのか？" },
+            { english: "akin to", japanese: "～と同種の、～に似ている", sentence: "Reading his book was more akin to a conversion experience.", sentence_ja: "彼の本を読むことは、回心体験に近かった。" },
+            { english: "revelation", japanese: "暴露、啓示", sentence: "The psychoanalytic revelation is a revolutionary force.", sentence_ja: "精神分析の啓示は革命的な力である。" },
+            { english: "unmask", japanese: "正体を暴く", sentence: "A mistrust unmasks all the secrets of our own souls.", sentence_ja: "不信感が私たち自身の魂の秘密をすべて暴く。" },
+            { english: "naïveté", japanese: "素朴さ、単純さ", sentence: "It penetrates life and undermines its raw naïveté.", sentence_ja: "それは人生に浸透し、その生々しい素朴さを蝕む。" },
+            { english: "understatement", japanese: "控えめな表現", sentence: "Understatement reminds us that there is something under our statements.", sentence_ja: "控えめな表現は、私たちの発言の裏に何かがあることを思い出させる。" },
+            { english: "inflate", japanese: "膨らませる、誇張する", sentence: "He educates the taste for the deflated rather than the inflated word.", sentence_ja: "彼は誇張された言葉よりも、控えめな言葉を味わうことを教える。" },
+            { english: "disillusionment", japanese: "幻滅、失望", sentence: "It can make our lives rich in their very disillusionments.", sentence_ja: "それはまさに幻滅の中にあることで、私たちの人生を豊かにすることができる。" },
+            { english: "animate", japanese: "活気づける", sentence: "It is our desire for knowledge that animates us.", sentence_ja: "私たちを活気づけるのは、知識への欲求である。" },
+            { english: "infectious", japanese: "伝染性の", sentence: "There may be an infectious energy about his writing.", sentence_ja: "彼の著作には伝染するエネルギーがあるかもしれない。" },
+            { english: "stationary", japanese: "静止した", sentence: "Suppose you're looking at two stationary balls.", sentence_ja: "2つの静止したボールを見ていると仮定しよう。" },
+            { english: "trajectory", japanese: "軌道", sentence: "The green one starts to move along the same trajectory.", sentence_ja: "緑色のボールが同じ軌道に沿って動き始める。" },
+            { english: "representation", japanese: "表現、描写", sentence: "We know it through our mental representations of it.", sentence_ja: "私たちは心的表現を通じてそれを知る。" },
+            { english: "repertoire", japanese: "レパートリー、範囲", sentence: "The human mind comes with a repertoire of types of concepts.", sentence_ja: "人間の心には、概念の種類のレパートリーが備わっている。" },
+            { english: "identifiable", japanese: "識別可能な", sentence: "A thing is somehow bounded so as to be potentially identifiable.", sentence_ja: "物とは、潜在的に識別可能であるように何らかの形で境界がある。" },
+            { english: "gratitude", japanese: "感謝", sentence: "People keep making up new things like gratitude and meditation.", sentence_ja: "人々は感謝や瞑想のような新しい物をでっち上げ続ける。" },
+            { english: "sardonic putdown", japanese: "冷笑的な言葉、言い方", sentence: "We also have that sardonic putdown, \"Why is that even a thing?\"", sentence_ja: "私たちには「なんでそんなのが存在するの？」という冷笑的なけなし言葉もある。" },
+            { english: "encompass", japanese: "含む、包含する", sentence: "Humans have extended the notion to encompass all kinds of things.", sentence_ja: "人間はあらゆる種類のものを包含するように概念を拡張した。" },
+            { english: "inherent", japanese: "生来の、固有の", sentence: "It's the basic conceptual apparatus we all inherit as normal human beings.", sentence_ja: "それは私たちが普通の人類として皆受け継いでいる基本的な概念的装置である。" },
+            { english: "apparatus", japanese: "装置、器官", sentence: "We use our mental apparatus to understand the world.", sentence_ja: "私たちは世界を理解するために心的装置を使う。" },
+            { english: "trigger", japanese: "引き起こす、きっかけとなる", sentence: "Seeing one triggers a memory of the other.", sentence_ja: "一方を見ると、もう一方の記憶が引き起こされる。" },
+            { english: "skim", japanese: "ざっと目を通すこと", sentence: "A casual skim of news brought up a photo.", sentence_ja: "ニュースを何気なくざっと見ていると、ある写真が出てきた。" },
+            { english: "reciprocate", japanese: "（愛情などに）報いる", sentence: "And oddly, his owner reciprocates!", sentence_ja: "そして奇妙なことに、飼い主もそれに報いる（応える）のだ！" },
+            { english: "uncommon", japanese: "珍しい", sentence: "Everything that is new or uncommon raises a pleasure.", sentence_ja: "新しかったり珍しかったりするものはすべて喜びを引き起こす。" },
+            { english: "gratify", japanese: "満足させる", sentence: "It fills the soul with surprise and gratifies its curiosity.", sentence_ja: "それは魂を驚きで満たし、好奇心を満足させる。" },
+            { english: "possess", japanese: "所有する、取り憑く", sentence: "It gives it an idea of which it was not before possessed.", sentence_ja: "それは以前には持っていなかったアイデアを与える。" },
+            { english: "refreshment", japanese: "元気回復、清涼剤", sentence: "It serves us for a kind of refreshment.", sentence_ja: "それは私たちにとって一種の清涼剤の役目を果たす。" },
+            { english: "satiety", japanese: "飽満、十分にあること", sentence: "It takes off from that satiety we are apt to complain of.", sentence_ja: "それは私たちが文句を言いがちな、あの飽満感を取り除く。" },
+            { english: "apt to", japanese: "～しがちである", sentence: "We are apt to complain of our ordinary entertainments.", sentence_ja: "私たちは日常の娯楽について不満を言いがちである。" },
+            { english: "bestow", japanese: "与える", sentence: "It is this that bestows charms on our daily life.", sentence_ja: "私たちの日常生活に魅力を与えるのはこれである。" },
+            { english: "remembrance", japanese: "記憶、追悼", sentence: "There is the historically strong \"culture of remembrance\".", sentence_ja: "そこには歴史的に強い「記憶の文化」がある。" },
+            { english: "sophisticated", japanese: "洗練された、高度な", sentence: "Elite schools teach a sophisticated curriculum.", sentence_ja: "エリート校は高度なカリキュラムを教える。" },
+            { english: "renowned", japanese: "有名な", sentence: "They have renowned alumni and expansive campuses.", sentence_ja: "それらには有名な卒業生と広大なキャンパスがある。" },
+            { english: "alumni", japanese: "卒業生", sentence: "Many successful alumni support their old school.", sentence_ja: "多くの成功した卒業生が母校を支援している。" },
+            { english: "expansive", japanese: "広大な", sentence: "The campus is expansive and well-resourced.", sentence_ja: "キャンパスは広大で資源が豊富である。" },
+            { english: "privilege", japanese: "特権を与える", sentence: "School systems privilege wealthy families.", sentence_ja: "学校制度は裕福な家庭に特権を与えている。" },
+            { english: "cog", japanese: "歯車", sentence: "Education becomes a cog in the wheel of social inequality.", sentence_ja: "教育は社会的不平等の車輪の歯車となる。" },
+            { english: "egalitarian", japanese: "平等主義の", sentence: "It instead has what is often referred to as an egalitarian educational system.", sentence_ja: "代わりに、そこにはしばしば平等主義的と呼ばれる教育制度がある。" },
+            { english: "inter-generational", japanese: "世代間の", sentence: "Scholars have tied tracking to inter-generational inequalities.", sentence_ja: "学者たちは、コース分けを世代間の不平等と結びつけている。" },
+            { english: "rehabilitation", japanese: "更生、社会復帰", sentence: "Chances for the rehabilitation of prisoners will be limited.", sentence_ja: "囚人の更生の機会は限られてしまうだろう。" },
+            { english: "endure", japanese: "耐える", sentence: "They endured depressing environments during their imprisonment.", sentence_ja: "彼らは投獄中に憂鬱な環境に耐えた。" },
+            { english: "imprisonment", japanese: "投獄", sentence: "The environment during their imprisonment was harsh.", sentence_ja: "投獄中の環境は過酷だった。" },
+            { english: "humane", japanese: "人道的な", sentence: "My work is all about designing prisons to be humane places.", sentence_ja: "私の仕事は、刑務所を人道的な場所として設計することだ。" },
+            { english: "contemplate", japanese: "熟考する", sentence: "It was all about reforming prisoners through silent, solitary contemplation.", sentence_ja: "それは無言の孤独な熟考によって囚人を更生させることだった。" },
+            { english: "lavishly", japanese: "豪華に、惜しげなく", sentence: "In his lavishly illustrated book, he vividly portrays lichen forms.", sentence_ja: "彼の豪華なイラスト入りの本の中で、彼は地衣類の形態を鮮やかに描いている。" },
+            { english: "portray", japanese: "描く", sentence: "The artist vividly portrays a variety of life forms.", sentence_ja: "そのアーティストは様々な生命体を鮮やかに描いている。" },
+            { english: "interconnected", japanese: "相互に結びついた", sentence: "The study emerged from the idea that nature is an interconnected whole.", sentence_ja: "その研究は、自然が相互に結びついた全体であるという考えから生まれた。" },
+            { english: "hypothesis", japanese: "仮説", sentence: "He published a paper advancing the dual hypothesis of lichens.", sentence_ja: "彼は地衣類の二重仮説を推進する論文を発表した。" },
+            { english: "radical", japanese: "根本的な、急進的な", sentence: "He presented the radical notion that lichens were not a single organism.", sentence_ja: "彼は地衣類が単一の生物ではないという急進的な概念を提示した。" },
+            { english: "entity", japanese: "実体、存在", sentence: "They were composed of two quite different entities.", sentence_ja: "それらは全く異なる2つの実体から構成されていた。" },
+            { english: "fungus", japanese: "菌類", sentence: "The lichen fungus offered physical protection.", sentence_ja: "地衣類の菌類は物理的な保護を提供した。" },
+            { english: "alga", japanese: "藻類", sentence: "The algal partner harvested light to make sugars.", sentence_ja: "藻類のパートナーは光を集めて糖を作った。" },
+            { english: "nutrient", japanese: "栄養素", sentence: "It acquired nutrients for itself and for the algal cells.", sentence_ja: "それは自分自身と藻類細胞のために栄養素を獲得した。" },
+            { english: "parasite", japanese: "寄生生物", sentence: "The fungal partners were parasites, although with wisdom.", sentence_ja: "菌類のパートナーは寄生生物であったが、知恵を持っていた。" },
+            { english: "converge", japanese: "収束する", sentence: "They were converging, or joining together.", sentence_ja: "それらは収束し、あるいは結合しつつあった。" },
+            { english: "prejudice", japanese: "偏見を抱かせる", sentence: "He needed a word that didn't prejudice the relationship.", sentence_ja: "彼はその関係に偏見を持たせない言葉を必要とした。" },
+            { english: "chant", japanese: "詠唱する", sentence: "Other parts of the play are chanted in unison.", sentence_ja: "劇の他の部分は一斉に詠唱される。" },
+            { english: "in unison", japanese: "一斉に", sentence: "They chanted the prose words in unison.", sentence_ja: "彼らは散文を一斉に詠唱した。" },
+            { english: "prose", japanese: "散文", sentence: "Even the prose words are intoned in a unique way.", sentence_ja: "散文の言葉でさえ独特の方法で朗唱される。" },
+            { english: "intone", japanese: "抑揚をつけて朗唱する", sentence: "The words are intoned, removing them from ordinary speaking.", sentence_ja: "言葉は朗唱され、日常の話し方から切り離される。" },
+            { english: "realm", japanese: "領域", sentence: "It removes them absolutely from the realm of ordinary speaking.", sentence_ja: "それはそれらを日常の話し方の領域から完全に切り離す。" },
+            { english: "howl", japanese: "遠吠え", sentence: "It is like the howl of a cat.", sentence_ja: "それは猫の遠吠えのようである。" },
+            { english: "ornament", japanese: "飾る", sentence: "The drum is ornamented with a gorgeous scarlet silk tassel.", sentence_ja: "太鼓は豪華な緋色の絹の房飾りで飾られている。" },
+            { english: "tassel", japanese: "房飾り", sentence: "The tassel lends a vivid beauty to the color scheme.", sentence_ja: "房飾りが配色に鮮やかな美しさを与えている。" },
+            { english: "brilliance", japanese: "輝き", sentence: "It is of such size and brilliance as to lend a vivid beauty.", sentence_ja: "鮮やかな美しさを与えるほどの大きさと輝きである。" },
+            { english: "elongated", japanese: "細長い", sentence: "The next instrument is a kind of elongated drum.", sentence_ja: "次の楽器は一種の細長い太鼓である。" },
+            { english: "primitive", japanese: "原始的な", sentence: "One hears the No called primitive and unsophisticated.", sentence_ja: "能が原始的で素朴であると呼ばれるの耳にする。" },
+            { english: "unsophisticated", japanese: "素朴な、洗練されていない", sentence: "They call it unsophisticated because of the absence of scenery.", sentence_ja: "舞台装置がないため、彼らはそれを洗練されていないと呼ぶ。" },
+            { english: "intervention", japanese: "介入", sentence: "A drama which can paint the scene directly on the mind with much intervention of the eye.", sentence_ja: "視覚の多くの介入によって、心に直接情景を描くことができる演劇。" },
+            { english: "capitalism", japanese: "資本主義", sentence: "Capitalism has cornered us in such a way.", sentence_ja: "資本主義はこのような形で私たちを追い詰めた。" },
+            { english: "deprivation", japanese: "欠乏、剥奪", sentence: "It keeps us in a place of sleep deprivation.", sentence_ja: "それは私たちを睡眠不足の状態に置く。" },
+            { english: "strive", japanese: "奮闘する", sentence: "We are in constant striving to survive.", sentence_ja: "私たちは生き残るために常に奮闘している。" },
+            { english: "liberation", japanese: "解放", sentence: "The work of liberation resides in our deprogramming.", sentence_ja: "解放の取り組みは私たちの洗脳解除に存在する。" },
+            { english: "reside in", japanese: "～に存在する", sentence: "True power resides in our ability to be flexible.", sentence_ja: "本当の力は柔軟である能力の中に存在する。" },
+            { english: "scarcity", japanese: "不足、欠乏", sentence: "Living under capitalism is to be confronted with a model of scarcity.", sentence_ja: "資本主義の下で生きることは、欠乏のモデルに直面することである。" },
+            { english: "abundance", japanese: "豊富", sentence: "There is abundance, not scarcity.", sentence_ja: "欠乏ではなく、そこには豊富さがある。" },
+            { english: "inflict", japanese: "(苦痛を)与える", sentence: "It is evidence of the trauma inflicted by the hands of grind culture.", sentence_ja: "それは絶え間なく働く文化の手によって与えられたトラウマの証拠である。" },
+            { english: "grind culture", japanese: "絶え間なく働く文化", sentence: "We must push back against grind culture for a lifetime.", sentence_ja: "私たちは一生涯、絶え間なく働く文化に反発し続けなければならない。" },
+            { english: "consistent", japanese: "一貫した", sentence: "A slow and consistent practice is filled with grace.", sentence_ja: "ゆっくりとした一貫した実践は恩寵に満ちている。" },
+            { english: "manipulate", japanese: "操る", sentence: "Embrace knowing that you have been manipulated.", sentence_ja: "自分が操られてきたという事実を受け入れなさい。" },
+            { english: "cheat", japanese: "騙す", sentence: "You were manipulated and cheated by a violent system.", sentence_ja: "あなたは暴力的なシステムによって操られ、騙されたのだ。" },
+            { "english": "grieve", "japanese": "悲しむ", "sentence": "With this knowledge you can grieve, repair, and heal.", "sentence_ja": "この知識があれば、あなたは悲しみ、修復し、癒やすことができる。" },
+            { "english": "delight", "japanese": "大喜びする", "sentence": "We can delight for the beauty of a veil being removed.", "sentence_ja": "ベールが取り除かれる美しさを大いに喜ぶことができる。" },
+            { "english": "veil", "japanese": "ベール、覆い", "sentence": "The veil has finally been removed.", "sentence_ja": "ついにベールが取り除かれた。" },
+            { "english": "plaster", "japanese": "しっくい", "sentence": "The plaster isn't buckled on the ceiling above the spot.", "sentence_ja": "シミの真上の天井のしっくいはゆがんでいない。" },
+            { "english": "buckle", "japanese": "ゆがむ、崩れる", "sentence": "The floorboards buckled under the heavy weight.", "sentence_ja": "床板は重い重量の下でゆがんだ。" },
+            { "english": "saucepan", "japanese": "片手鍋", "sentence": "It's as big as a three-quart saucepan.", "sentence_ja": "それは3クォートの片手鍋ほどの大きさだ。" },
+            { "english": "strip", "japanese": "剥ぎ取る", "sentence": "She moves to the bed, which is stripped of its sheets.", "sentence_ja": "彼女はシーツが剥ぎ取られたベッドへと移動する。" },
+            { "english": "sympathy", "japanese": "同情、お悔やみ", "sentence": "It is a sympathy note left on the desk.", "sentence_ja": "それは机に残されたお悔やみの手紙である。" },
+            { "english": "casserole", "japanese": "キャセロール料理", "sentence": "There were dinners delivered by friends — shrimp casserole.", "sentence_ja": "友人から届けられた夕食の小エビのキャセロールがあった。" },
+            { "english": "scrub", "japanese": "ごしごしこする", "sentence": "Scrubbing the stain with vinegar fails to bring up the nap.", "sentence_ja": "酢でシミをごしごしこすってもけばは立ち上がらない。" },
+            { "english": "pry", "japanese": "詮索する", "sentence": "Although it is not in her nature to pry, she begins to read.", "sentence_ja": "詮索するのは彼女の性分ではないが、彼女は読み始める。" },
+            { "english": "nap", "japanese": "(布の)けば", "sentence": "She tried to bring up the nap of the carpet.", "sentence_ja": "彼女はカーペットのけばを立たせようとした。" },
+            { "english": "runner", "japanese": "細長い布", "sentence": "You just cut a runner from one of those carpet squares.", "sentence_ja": "四角いカーペットから細長い布を切り取るだけよ。" }
+        ];
+
+        let selectedWords = [];
+        let currentWordIndex = 0;
+        let learningMode = 'word';
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let incorrectAnswers = [];
+        let voices = [];
+        let recognition;
+        let mediaRecorder;
+        let audioChunks = [];
+        let recordedAudioURL = null;
+
+        const els = {
+            setupSection: document.getElementById('setup-section'),
+            learningSection: document.getElementById('learning-section'),
+            testOptionsSection: document.getElementById('test-options-section'),
+            quizSection: document.getElementById('quiz-section'),
+            resultsSection: document.getElementById('results-section'),
+            wordList: document.getElementById('word-list'),
+            flashcardContainer: document.getElementById('flashcard-container'),
+            englishText: document.getElementById('english-text'),
+            japaneseWrapper: document.getElementById('japanese-wrapper'),
+            japaneseText: document.getElementById('japanese-text'),
+            progressIndicator: document.getElementById('progress-indicator'),
+            illustrationArea: document.getElementById('illustration-area'),
+            pronunciationFeedback: document.getElementById('pronunciation-feedback-container'),
+            micIcon: document.getElementById('mic-icon'),
+            recordingPlayer: document.getElementById('recording-player'),
+            wordCountDisplay: document.getElementById('word-count-display')
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            els.wordCountDisplay.textContent = vocabularyData.length;
+            renderWordList();
+            initSpeech();
+            attachListeners();
+            switchSection('setup');
+        });
+
+        function renderWordList() {
+            els.wordList.innerHTML = '';
+            vocabularyData.forEach((word, index) => {
+                const div = document.createElement('div');
+                div.className = 'relative flex items-start p-3 bg-white border border-slate-200 rounded-lg hover:border-brand-300 transition-colors cursor-pointer group';
+                div.innerHTML = `
+                    <div class="flex items-center h-5">
+                        <input type="checkbox" class="word-checkbox" data-index="${index}">
+                    </div>
+                    <div class="ml-3 text-sm">
+                        <label class="font-bold text-slate-800 block cursor-pointer group-hover:text-brand-600">${word.english}</label>
+                        <p class="text-slate-500 text-xs mt-1 cursor-pointer">${word.japanese}</p>
+                    </div>
+                `;
+                div.onclick = (e) => {
+                    if (e.target.type !== 'checkbox') {
+                        const cb = div.querySelector('input');
+                        cb.checked = !cb.checked;
+                    }
+                };
+                els.wordList.appendChild(div);
+            });
+        }
+
+        function switchSection(name) {
+            ['setupSection', 'learningSection', 'testOptionsSection', 'quizSection', 'resultsSection'].forEach(k => {
+                if(els[k]) {
+                    els[k].classList.add('hidden');
+                    els[k].classList.remove('animate-fade-in');
+                }
+            });
+            const target = els[name + 'Section'];
+            if(target) {
+                target.classList.remove('hidden');
+                requestAnimationFrame(() => target.classList.add('animate-fade-in'));
+            }
+        }
+
+        function updateCard() {
+            const word = selectedWords[currentWordIndex];
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            
+            els.japaneseWrapper.classList.remove('opacity-100', 'translate-y-0');
+            els.japaneseWrapper.classList.add('opacity-0', 'translate-y-4');
+            els.pronunciationFeedback.innerHTML = '';
+
+            if (mode === 'sentence' && word.sentence) {
+                els.illustrationArea.classList.remove('hidden');
+                const base = word.english.split('/')[0].split(' ')[0].replace(/[^\w]/g, '');
+                const regex = new RegExp(`(${base}\\w*)`, 'gi');
+                els.englishText.innerHTML = word.sentence.replace(regex, '<span class="text-brand-600 border-b-2 border-brand-200">$1</span>');
+                els.japaneseText.innerHTML = word.sentence_ja || word.japanese;
+                els.englishText.className = "text-2xl sm:text-3xl font-bold text-slate-800 mb-6 leading-tight select-text";
+            } else {
+                els.illustrationArea.classList.add('hidden');
+                els.englishText.textContent = word.english;
+                els.japaneseText.textContent = word.japanese;
+                els.englishText.className = "text-3xl sm:text-4xl font-bold text-slate-800 mb-6 leading-tight select-text";
+            }
+
+            els.progressIndicator.textContent = `${currentWordIndex + 1} / ${selectedWords.length}`;
+            
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            prevBtn.disabled = currentWordIndex === 0;
+            nextBtn.disabled = currentWordIndex === selectedWords.length - 1;
+            prevBtn.classList.toggle('opacity-50', prevBtn.disabled);
+            nextBtn.classList.toggle('opacity-50', nextBtn.disabled);
+        }
+
+        function generateQuiz(count) {
+            if (!selectedWords.length) return;
+            const pool = [...selectedWords].sort(() => 0.5 - Math.random()).slice(0, count);
+            quizQuestions = pool.map(w => {
+                const correct = w.japanese;
+                const distractors = vocabularyData
+                    .filter(x => x.japanese !== correct)
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 3)
+                    .map(x => x.japanese);
+                return {
+                    q: w.english,
+                    correct,
+                    opts: [correct, ...distractors].sort(() => 0.5 - Math.random())
+                };
+            });
+            score = 0;
+            currentQuestionIndex = 0;
+            incorrectAnswers = [];
+            showQuizQuestion();
+            switchSection('quiz');
+        }
+
+        function showQuizQuestion() {
+            const q = quizQuestions[currentQuestionIndex];
+            if(!q) return;
+            document.getElementById('quiz-question').textContent = q.q;
+            document.getElementById('quiz-progress').textContent = `${currentQuestionIndex + 1}/${quizQuestions.length}`;
+            const optsEl = document.getElementById('quiz-options');
+            optsEl.innerHTML = '';
+            document.getElementById('feedback').innerHTML = '';
+            document.getElementById('next-question-btn').classList.add('hidden');
+
+            q.opts.forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = 'quiz-option text-lg font-medium';
+                btn.textContent = opt;
+                btn.onclick = () => handleAnswer(btn, opt, q);
+                optsEl.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(btn, ans, q) {
+            if (document.querySelector('.quiz-option.correct')) return;
+            const isCorrect = ans === q.correct;
+            if (isCorrect) {
+                btn.classList.add('correct');
+                document.getElementById('feedback').innerHTML = '<span class="text-green-600"><i class="fas fa-check-circle"></i> 正解!</span>';
+                score++;
+            } else {
+                btn.classList.add('incorrect');
+                [...document.querySelectorAll('.quiz-option')].forEach(el => {
+                    if (el.textContent === q.correct) el.classList.add('correct');
+                });
+                document.getElementById('feedback').innerHTML = `<span class="text-red-500"><i class="fas fa-times-circle"></i> 正解: ${q.correct}</span>`;
+                incorrectAnswers.push({q: q.q, a: q.correct});
+            }
+            document.getElementById('next-question-btn').classList.remove('hidden');
+        }
+
+        function initSpeech() {
+            if ('speechSynthesis' in window) {
+                const loadVoices = () => {
+                    voices = window.speechSynthesis.getVoices();
+                };
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+                loadVoices();
+            }
+            window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        }
+
+        function speakText(text) {
+            const clean = text.replace(/<[^>]*>/g, '').split('/')[0].replace(/[^\w\s]/g, '').trim();
+            const u = new SpeechSynthesisUtterance(clean);
+            u.lang = 'en-US';
+            u.rate = 0.85;
+            const v = voices.find(x => x.name.includes('Google US English')) || 
+                      voices.find(x => x.name.includes('Samantha')) || 
+                      voices.find(x => x.lang === 'en-US');
+            if (v) u.voice = v;
+            window.speechSynthesis.speak(u);
+        }
+
+        const getLevenshteinDist = (s, t) => {
+            const m = s.length, n = t.length;
+            const d = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+            for (let i = 0; i <= m; i++) d[i][0] = i;
+            for (let j = 0; j <= n; j++) d[0][j] = j;
+            for (let j = 1; j <= n; j++) {
+                for (let i = 1; i <= m; i++) {
+                    const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+                    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+                }
+            }
+            return d[m][n];
+        };
+
+        function attachListeners() {
+            document.getElementById('select-all').onclick = () => document.querySelectorAll('.word-checkbox').forEach(c => c.checked = true);
+            document.getElementById('deselect-all').onclick = () => document.querySelectorAll('.word-checkbox').forEach(c => c.checked = false);
+            
+            document.getElementById('start-learning-btn').onclick = () => {
+                const checks = document.querySelectorAll('.word-checkbox:checked');
+                if (!checks.length) return alert('単語を選択してください');
+                selectedWords = Array.from(checks).map(c => vocabularyData[c.dataset.index]);
+                currentWordIndex = 0;
+                updateCard();
+                switchSection('learning');
+            };
+
+            document.getElementById('quick-test-btn').onclick = () => {
+                const checks = document.querySelectorAll('.word-checkbox:checked');
+                if (!checks.length) return alert('単語を選択してください');
+                selectedWords = Array.from(checks).map(c => vocabularyData[c.dataset.index]);
+                const div = document.getElementById('test-choices');
+                div.innerHTML = '';
+                [10, 20, 50, selectedWords.length].filter((v, i, a) => a.indexOf(v) === i && v <= selectedWords.length).forEach(n => {
+                    const b = document.createElement('button');
+                    b.className = 'btn btn-primary w-24 h-24 flex flex-col items-center justify-center text-xl shadow-lg';
+                    b.innerHTML = `<span class="font-bold text-3xl">${n}</span><span class="text-xs">問</span>`;
+                    b.onclick = () => generateQuiz(n);
+                    div.appendChild(b);
+                });
+                switchSection('testOptions');
+            };
+
+            els.flashcardContainer.onclick = () => {
+                els.japaneseWrapper.classList.toggle('opacity-0');
+                els.japaneseWrapper.classList.toggle('opacity-100');
+                els.japaneseWrapper.classList.toggle('translate-y-4');
+                els.japaneseWrapper.classList.toggle('translate-y-0');
+            };
+
+            document.getElementById('prev-btn').onclick = () => { if (currentWordIndex > 0) { currentWordIndex--; updateCard(); } };
+            document.getElementById('next-btn').onclick = () => { if (currentWordIndex < selectedWords.length - 1) { currentWordIndex++; updateCard(); } };
+            document.getElementById('speak-btn').onclick = (e) => { e.stopPropagation(); speakText(els.englishText.textContent); };
+            
+            document.getElementById('start-test-btn').onclick = () => {
+                generateQuiz(Math.min(10, selectedWords.length));
+            };
+
+            document.getElementById('record-btn').onclick = async (e) => {
+                e.stopPropagation();
+                if (!window.SpeechRecognition) return alert('音声認識非対応のブラウザです。');
+                if (recognition && recognition.started) { recognition.stop(); return; }
+
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    mediaRecorder.ondataavailable = ev => audioChunks.push(ev.data);
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(audioChunks, { type: 'audio/wav' });
+                        recordedAudioURL = URL.createObjectURL(blob);
+                        els.recordingPlayer.src = recordedAudioURL;
+                        document.getElementById('play-recording-btn').disabled = false;
+                        document.getElementById('play-recording-btn').classList.remove('btn-disabled');
+                        els.micIcon.classList.remove('recording');
+                        els.micIcon.className = 'fas fa-microphone text-2xl';
+                        stream.getTracks().forEach(t => t.stop());
+                    };
+                    mediaRecorder.start();
+
+                    recognition = new SpeechRecognition();
+                    recognition.lang = 'en-US';
+                    recognition.started = true;
+                    els.micIcon.className = 'fas fa-stop text-2xl';
+                    els.micIcon.classList.add('recording');
+                    els.pronunciationFeedback.innerHTML = '<span class="text-brand-500 animate-pulse">Listening...</span>';
+
+                    recognition.onresult = (ev) => {
+                        const transcript = ev.results[0][0].transcript.toLowerCase().trim();
+                        const target = els.englishText.textContent.toLowerCase().replace(/<[^>]*>/g, '').split('/')[0].replace(/[^\w\s]/g, '').trim();
+                        
+                        const d = getLevenshteinDist(transcript, target);
+                        const maxLen = Math.max(transcript.length, target.length);
+                        const score = Math.max(0, Math.round((1 - d / (maxLen || 1)) * 100));
+                        
+                        let msg = '', color = '';
+                        if (score > 65) { msg = 'Excellent!'; color = 'text-green-600'; }
+                        else if (score > 35) { msg = 'Good job!'; color = 'text-blue-500'; }
+                        else { msg = 'Try again'; color = 'text-red-500'; }
+                        
+                        els.pronunciationFeedback.innerHTML = `
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs text-slate-400">You said: "${transcript}"</span>
+                                <span class="text-xl font-bold ${color}">${msg} (${score}%)</span>
+                            </div>
+                        `;
+                    };
+                    recognition.onend = () => {
+                        recognition.started = false;
+                        if (mediaRecorder.state === 'recording') mediaRecorder.stop();
+                    };
+                    recognition.start();
+                } catch (err) { alert('マイクの使用を許可してください'); }
+            };
+
+            document.getElementById('play-recording-btn').onclick = (e) => { e.stopPropagation(); els.recordingPlayer.play(); };
+            document.getElementById('back-to-setup-btn').onclick = () => switchSection('setup');
+            document.getElementById('back-to-home-btn').onclick = () => switchSection('setup');
+            document.getElementById('abort-test-btn').onclick = () => switchSection('setup');
+            document.getElementById('restart-btn').onclick = () => switchSection('setup');
+            document.getElementById('back-to-learning-btn').onclick = () => switchSection('setup');
+
+            document.getElementById('next-question-btn').onclick = () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizQuestions.length) showQuizQuestion();
+                else {
+                    document.getElementById('score-percentage').textContent = Math.round(score/quizQuestions.length*100)+'%';
+                    document.getElementById('score-text').textContent = `${score} / ${quizQuestions.length} 正解`;
+                    const list = document.getElementById('incorrect-answers-list');
+                    list.innerHTML = '';
+                    incorrectAnswers.forEach(it => {
+                        const li = document.createElement('li');
+                        li.className = "bg-white p-3 rounded border text-sm";
+                        li.innerHTML = `<div class="font-bold">${it.q}</div><div class="text-red-500">正解: ${it.a}</div>`;
+                        list.appendChild(li);
+                    });
+                    document.getElementById('incorrect-answers-container').classList.toggle('hidden', incorrectAnswers.length === 0);
+                    switchSection('results');
+                }
+            };
+
+            document.getElementById('download-pdf-btn').onclick = () => document.getElementById('pdf-modal').classList.remove('hidden');
+            document.getElementById('close-modal-icon').onclick = () => document.getElementById('pdf-modal').classList.add('hidden');
+            document.getElementById('close-modal-btn').onclick = () => document.getElementById('pdf-modal').classList.add('hidden');
+        }
+
+        const pdfActions = [
+            { id: 'download-list-btn', title: '重要語句リスト', content: (ws) => `<table style="width:100%; border-collapse:collapse;">${ws.map((w, i) => `<tr><td style="border:1px solid #ddd; padding:8px; width:40px;">${i+1}</td><td style="border:1px solid #ddd; padding:8px; font-weight:bold;">${w.english}</td><td style="border:1px solid #ddd; padding:8px;">${w.japanese}</td></tr>`).join('')}</table>` },
+            { id: 'download-en-quiz-btn', title: '英単語テスト', content: (ws) => `<h2>問題</h2><ol>${ws.map((w) => `<li style="margin-bottom:15px;">${w.japanese} → ____________________</li>`).join('')}</ol><h2 style="page-break-before:always;">解答</h2><ol>${ws.map(w => `<li>${w.english}</li>`).join('')}</ol>` },
+            { id: 'download-ja-quiz-btn', title: '和訳テスト', content: (ws) => `<h2>問題</h2><ol>${ws.map((w) => `<li style="margin-bottom:15px;">${w.english} → ____________________</li>`).join('')}</ol><h2 style="page-break-before:always;">解答</h2><ol>${ws.map(w => `<li>${w.japanese}</li>`).join('')}</ol>` },
+            { id: 'download-mixed-quiz-btn', title: '混合実戦テスト', content: (ws) => {
+                const shuf = [...ws].sort(()=>0.5-Math.random());
+                const qs = shuf.map(w => Math.random()>0.5 ? `${w.japanese} → ________________` : `${w.english} → ________________`);
+                const as = shuf.map((w,i) => qs[i].includes(w.japanese) ? w.english : w.japanese);
+                return `<h2>問題</h2><ol>${qs.map(q=>`<li style="margin-bottom:15px;">${q}</li>`).join('')}</ol><h2 style="page-break-before:always;">解答</h2><ol>${as.map(a=>`<li>${a}</li>`).join('')}</ol>`;
+            }},
+            { id: 'download-sentence-quiz-btn', title: '例文穴埋めテスト', content: (ws) => {
+                const valid = ws.filter(w => w.sentence);
+                return `<h2>問題</h2><ol>${valid.map(w => {
+                    const base = w.english.split('/')[0].split(' ')[0].replace(/[^\w]/g, '');
+                    return `<li style="margin-bottom:15px;">${w.sentence.replace(new RegExp(base+'\\w*','i'), '__________')}<br><small>(${w.sentence_ja})</small></li>`;
+                }).join('')}</ol><h2 style="page-break-before:always;">解答</h2><ol>${valid.map(w=>`<li>${w.english}</li>`).join('')}</ol>`;
+            }},
+            { id: 'download-sentence-mixed-quiz-btn', title: '長文記述・和訳テスト', content: (ws) => {
+                const valid = ws.filter(w => w.sentence).sort(()=>0.5-Math.random());
+                const qs = [], as = [];
+                valid.forEach(w => {
+                    const base = w.english.split('/')[0].split(' ')[0].replace(/[^\w]/g, '');
+                    if(Math.random()>0.5) {
+                        qs.push(`${w.sentence.replace(new RegExp(base+'\\w*','i'), '__________')}<br><small>(${w.sentence_ja})</small>`);
+                        as.push(w.english);
+                    } else {
+                        const m = w.sentence.match(new RegExp(base+'\\w*','i'));
+                        qs.push(`<u>${m ? m[0] : w.english}</u> を和訳しなさい。<br><small>${w.sentence}</small>`);
+                        as.push(w.japanese);
+                    }
+                });
+                return `<h2>問題</h2><ol>${qs.map(q=>`<li style="margin-bottom:15px;">${q}</li>`).join('')}</ol><h2 style="page-break-before:always;">解答</h2><ol>${as.map(a=>`<li>${a}</li>`).join('')}</ol>`;
+            }}
+        ];
+
+        window.onload = () => {
+            pdfActions.forEach(act => {
+                const btn = document.getElementById(act.id);
+                if(btn) {
+                    btn.onclick = () => {
+                        const checks = document.querySelectorAll('.word-checkbox:checked');
+                        if (!checks.length) return alert('単語を選択してください');
+                        const words = Array.from(checks).map(c => vocabularyData[c.dataset.index]);
+                        const w = window.open('', '_blank');
+                        w.document.write(`<html>
+                            <head>
+                                <title>${act.title}</title>
+                                <style>
+                                    body{font-family:sans-serif;margin:40px;line-height:1.6;}
+                                    .app-title{text-align:center;font-size:14px;color:#666;margin-bottom:5px;}
+                                    h1{text-align:center;border-bottom:2px solid #333;padding-bottom:10px;margin-top:0;}
+                                    h2{background:#f4f4f4;padding:5px 10px;margin-top:30px;}
+                                    ol li{margin-bottom:12px;}
+                                </style>
+                            </head>
+                            <body>
+                                <div class="app-title">${APP_TITLE}</div>
+                                <h1>${act.title}</h1>
+                                ${act.content(words)}
+                            </body>
+                        </html>`);
+                        w.document.close();
+                        setTimeout(() => w.print(), 500);
+                    };
+                }
+            });
+        };
+    </script>
+</body>
+</html>
